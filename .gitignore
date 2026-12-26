@@ -1,0 +1,21 @@
+# Dependencies / build output
+node_modules/
+dist/
+.vite/
+
+# Environment and local secrets — never commit these
+.env
+.env.*
+!.env.example
+server/.data/
+server/.data/**
+*.pem
+*.key
+
+# Logs, coverage and editor files
+*.log
+coverage/
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

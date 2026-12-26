@@ -1,0 +1,250 @@
+/* ============================================================
+   Venox — base / reset / app shell
+   ============================================================ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font);
+  color: var(--ink);
+  /* Desktop backdrop — soft neutral grey like the reference board */
+  background: #d9dbe2;
+  background-image: radial-gradient(
+      120% 90% at 50% 0%,
+      #e9ebf1 0%,
+      #d5d7df 55%,
+      #c9ccd6 100%
+    );
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  overscroll-behavior: none;
+}
+
+button,
+input,
+textarea,
+select {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+}
+
+button {
+  border: none;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+h1,
+h2,
+h3,
+h4,
+p {
+  margin: 0;
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+
+/* ------------------------------------------------------------
+   App frame — a phone-shaped column centred on desktop,
+   full-bleed on real mobile devices.
+   ------------------------------------------------------------ */
+
+.app {
+  position: relative;
+  width: 100%;
+  max-width: var(--app-w);
+  height: 100dvh;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+@media (min-width: 480px) {
+  .app {
+    height: min(100dvh, 940px);
+    margin-top: max(0px, calc((100dvh - 940px) / 2));
+    border-radius: 34px;
+    box-shadow: 0 40px 90px rgba(20, 28, 60, 0.28),
+      0 0 0 10px #10131c, 0 0 0 11px #2a2f40;
+  }
+}
+
+.app-body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+/* Each screen owns its scroll area */
+.screen {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  background: var(--bg);
+  animation: screen-fade 0.26s var(--ease);
+}
+
+.screen--pushed {
+  animation: screen-slide 0.3s var(--ease);
+  z-index: 20;
+  box-shadow: -18px 0 40px rgba(20, 28, 60, 0.14);
+}
+
+.screen--plain {
+  background: var(--surface);
+}
+
+@keyframes screen-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes screen-slide {
+  from {
+    transform: translateX(9%);
+    opacity: 0.4;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+.screen__inner {
+  padding: 0 var(--pad);
+}
+
+/* Space for the fixed bottom navigation */
+.has-nav .screen__inner {
+  padding-bottom: calc(var(--nav-h) + 26px + env(safe-area-inset-bottom, 0px));
+}
+
+/* ------------------------------------------------------------
+   Utility helpers
+   ------------------------------------------------------------ */
+
+.muted {
+  color: var(--muted);
+}
+
+.center {
+  text-align: center;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+}
+
+.between {
+  justify-content: space-between;
+}
+
+.gap-6 {
+  gap: 6px;
+}
+.gap-8 {
+  gap: 8px;
+}
+.gap-10 {
+  gap: 10px;
+}
+.gap-12 {
+  gap: 12px;
+}
+.gap-16 {
+  gap: 16px;
+}
+
+.grow {
+  flex: 1;
+  min-width: 0;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+}
+
+.mt-4 {
+  margin-top: 4px;
+}
+.mt-8 {
+  margin-top: 8px;
+}
+.mt-12 {
+  margin-top: 12px;
+}
+.mt-14 {
+  margin-top: 14px;
+}
+.mt-16 {
+  margin-top: 16px;
+}
+.mt-20 {
+  margin-top: 20px;
+}
+.mt-24 {
+  margin-top: 24px;
+}
+.mt-26 {
+  margin-top: 26px;
+}
+.mt-28 {
+  margin-top: 28px;
+}
+
+.ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Screen transition helpers used by the router */
+.fade-in {
+  animation: screen-fade 0.3s var(--ease);
+}

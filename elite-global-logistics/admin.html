@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Console | Elite Global Logistics</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome for clean logistics & UI icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        emerald: {
+                            50: '#ecfdf5',
+                            100: '#d1fae5',
+                            200: '#a7f3d0',
+                            300: '#6ee7b7',
+                            400: '#34d399',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857',
+                            800: '#065f46',
+                            900: '#064e3b',
+                            950: '#022c22',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-emerald-600 selection:text-white">
+
+    <!-- Minimal header — the console is reached only by typing /admin -->
+    <header class="bg-emerald-950 text-white border-b border-emerald-900">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+            <a href="/" class="flex items-center gap-2.5 group focus:outline-none">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-800 to-emerald-600 flex items-center justify-center shadow-md">
+                    <i class="fa-solid fa-globe text-white text-sm"></i>
+                </div>
+                <div class="leading-none">
+                    <p class="font-display font-extrabold text-sm tracking-tight">ELITE GLOBAL</p>
+                    <p class="text-[10px] text-emerald-400 font-bold tracking-widest mt-0.5">LOGISTICS &amp; FREIGHT</p>
+                </div>
+            </a>
+            <div class="flex items-center gap-3">
+                <span class="hidden sm:inline text-[11px] text-emerald-300 font-bold uppercase tracking-widest"><i class="fa-solid fa-lock mr-1.5 text-amber-400"></i>Unlinked route — reachable only at /admin</span>
+                <a href="/" class="text-xs font-bold bg-emerald-900/70 hover:bg-emerald-800 border border-emerald-700 px-3.5 py-2 rounded-lg transition">
+                    <i class="fa-solid fa-arrow-left mr-1.5"></i>View website
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <!-- ========================================== -->
+        <!-- VIEW 5: ADMIN CONSOLE                     -->
+        <!-- REGISTER PRODUCT / UPLOAD PAYMENT METHOD  -->
+        <!-- GENERATE SHIPPING TRACKING CODE           -->
+        <!-- ========================================== -->
+        <div id="view-admin" class="tab-view">
+            <!-- Admin Login Gate -->
+            <div id="admin-login-screen" class="max-w-md mx-auto px-4 py-16 sm:py-24">
+                <div class="bg-white rounded-3xl border border-slate-200 shadow-xl p-8">
+                    <div class="w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-800 flex items-center justify-center text-2xl mb-5">
+                        <i class="fa-solid fa-user-shield"></i>
+                    </div>
+                    <span class="text-emerald-700 font-bold text-xs uppercase tracking-widest">Restricted Access</span>
+                    <h1 class="font-display text-2xl font-extrabold text-slate-900 mt-1">Admin Console</h1>
+                    <p class="text-slate-600 text-sm mt-2 leading-relaxed">Authenticate to register products, upload payment methods, and generate shipping tracking codes.</p>
+
+                    <!-- VIEW: Sign in -->
+                    <div id="auth-view-login">
+                        <form onsubmit="adminLogin(event)" class="mt-6 space-y-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Admin Password</label>
+                                <div class="relative">
+                                    <i class="fa-solid fa-lock absolute left-4 top-3.5 text-slate-400 text-sm"></i>
+                                    <input type="password" id="admin-password-input" placeholder="Enter admin password" autocomplete="current-password"
+                                           class="w-full pl-11 pr-11 py-3 text-sm font-medium rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                                    <button type="button" data-pw-for="admin-password-input" onclick="togglePassword('admin-password-input', this)" aria-label="Show password"
+                                            class="absolute right-3 top-1/2 -translate-y-1/2 w-7 h-7 flex items-center justify-center text-slate-400 hover:text-slate-600 focus:outline-none">
+                                        <i class="fa-solid fa-eye text-sm"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <p id="admin-login-error" class="hidden text-xs font-semibold text-red-600"><i class="fa-solid fa-circle-exclamation mr-1"></i> Incorrect password — please try again.</p>
+                            <button type="submit" class="w-full py-3.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm transition flex items-center justify-center gap-2 shadow-md">
+                                <i class="fa-solid fa-right-to-bracket"></i> Authenticate
+                            </button>
+                        </form>
+
+                        <div class="mt-4 flex items-center justify-between gap-2 text-xs">
+                            <button type="button" onclick="showAuthView('create')" class="text-emerald-700 font-bold hover:underline">
+                                <i class="fa-solid fa-key mr-1"></i> Create password
+                            </button>
+                            <button type="button" onclick="showAuthView('forgot')" class="text-slate-500 font-bold hover:text-emerald-700 hover:underline">
+                                <i class="fa-solid fa-question-circle mr-1"></i> Forgot password?
+                            </button>
+                        </div>
+
+                        <div class="mt-5 bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-xs text-slate-600">
+                            <i class="fa-solid fa-flask text-emerald-600 mr-1"></i>
+                            <strong>Demo credentials:</strong> password <code class="font-mono font-bold text-emerald-800 bg-emerald-50 px-1.5 py-0.5 rounded mx-0.5">admin123</code>
+                            <span class="block mt-1 text-[11px] text-slate-400">…until you create your own. Demo-only client-side gate — not real security. Data persists in this browser (localStorage).</span>
+                        </div>
+                    </div>
+
+                    <!-- VIEW: Create password -->
+                    <form id="auth-view-create" onsubmit="createAdminPassword(event)" class="hidden mt-6 space-y-4">
+                        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 text-xs text-emerald-900 leading-relaxed">
+                            <i class="fa-solid fa-shield-halved text-emerald-700 mr-1"></i>
+                            Set a personal password for this browser. It replaces the demo password and is stored as a SHA-256 hash in localStorage.
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">New Password</label>
+                            <div class="relative">
+                                <i class="fa-solid fa-lock absolute left-4 top-3.5 text-slate-400 text-sm"></i>
+                                <input type="password" id="auth-create-pass" placeholder="At least 6 characters" autocomplete="new-password"
+                                       class="w-full pl-11 pr-11 py-3 text-sm font-medium rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                                <button type="button" data-pw-for="auth-create-pass" onclick="togglePassword('auth-create-pass', this)" aria-label="Show password"
+                                        class="absolute right-3 top-1/2 -translate-y-1/2 w-7 h-7 flex items-center justify-center text-slate-400 hover:text-slate-600 focus:outline-none">
+                                    <i class="fa-solid fa-eye text-sm"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Confirm Password</label>
+                            <div class="relative">
+                                <i class="fa-solid fa-lock absolute left-4 top-3.5 text-slate-400 text-sm"></i>
+                                <input type="password" id="auth-create-confirm" placeholder="Repeat the password" autocomplete="new-password"
+                                       class="w-full pl-11 pr-11 py-3 text-sm font-medium rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                                <button type="button" data-pw-for="auth-create-confirm" onclick="togglePassword('auth-create-confirm', this)" aria-label="Show password"
+                                        class="absolute right-3 top-1/2 -translate-y-1/2 w-7 h-7 flex items-center justify-center text-slate-400 hover:text-slate-600 focus:outline-none">
+                                    <i class="fa-solid fa-eye text-sm"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-3">
+                            <p class="text-xs font-bold text-slate-700 uppercase"><i class="fa-solid fa-life-ring text-emerald-600 mr-1"></i> Recovery (optional — enables Forgot Password)</p>
+                            <input type="text" id="auth-create-question" placeholder="Security question, e.g. First hub city?"
+                                   class="w-full px-4 py-2.5 text-sm font-medium rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                            <input type="text" id="auth-create-answer" placeholder="Answer"
+                                   class="w-full px-4 py-2.5 text-sm font-medium rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                        </div>
+                        <p id="auth-create-error" class="hidden text-xs font-semibold text-red-600"><i class="fa-solid fa-circle-exclamation mr-1"></i> <span></span></p>
+                        <button type="submit" class="w-full py-3.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm transition flex items-center justify-center gap-2 shadow-md">
+                            <i class="fa-solid fa-key"></i> Create Password &amp; Sign In
+                        </button>
+                        <button type="button" onclick="showAuthView('login')" class="w-full text-xs text-slate-500 font-bold hover:text-emerald-700">
+                            <i class="fa-solid fa-arrow-left mr-1"></i> Back to sign in
+                        </button>
+                    </form>
+
+                    <!-- VIEW: Forgot password -->
+                    <div id="auth-view-forgot" class="hidden mt-6 space-y-4">
+                        <!-- Path A: recovery question was saved -->
+                        <div id="forgot-with-recovery" class="hidden space-y-4">
+                            <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5">
+                                <span class="block text-xs font-bold text-emerald-800 uppercase mb-1">Recovery question</span>
+                                <strong id="forgot-question" class="text-slate-800 text-sm"></strong>
+                            </div>
+                            <form onsubmit="resetWithRecovery(event)" class="space-y-4">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Your Answer</label>
+                                    <input type="text" id="forgot-answer" placeholder="Answer to your recovery question" autocomplete="off"
+                                           class="w-full px-4 py-3 text-sm font-medium rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">New Password</label>
+                                    <div class="relative">
+                                        <input type="password" id="forgot-pass" placeholder="At least 6 characters" autocomplete="new-password"
+                                               class="w-full pl-4 pr-11 py-3 text-sm font-medium rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                                        <button type="button" data-pw-for="forgot-pass" onclick="togglePassword('forgot-pass', this)" aria-label="Show password"
+                                                class="absolute right-3 top-1/2 -translate-y-1/2 w-7 h-7 flex items-center justify-center text-slate-400 hover:text-slate-600 focus:outline-none">
+                                            <i class="fa-solid fa-eye text-sm"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Confirm New Password</label>
+                                    <div class="relative">
+                                        <input type="password" id="forgot-confirm" placeholder="Repeat the new password" autocomplete="new-password"
+                                               class="w-full pl-4 pr-11 py-3 text-sm font-medium rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                                        <button type="button" data-pw-for="forgot-confirm" onclick="togglePassword('forgot-confirm', this)" aria-label="Show password"
+                                                class="absolute right-3 top-1/2 -translate-y-1/2 w-7 h-7 flex items-center justify-center text-slate-400 hover:text-slate-600 focus:outline-none">
+                                            <i class="fa-solid fa-eye text-sm"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <p id="auth-forgot-error" class="hidden text-xs font-semibold text-red-600"><i class="fa-solid fa-circle-exclamation mr-1"></i> <span></span></p>
+                                <button type="submit" class="w-full py-3.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm transition flex items-center justify-center gap-2 shadow-md">
+                                    <i class="fa-solid fa-shield-halved"></i> Verify &amp; Set New Password
+                                </button>
+                            </form>
+                        </div>
+
+                        <!-- Path B: no recovery answer saved -->
+                        <div id="forgot-no-recovery" class="hidden space-y-3">
+                            <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5 text-xs text-amber-900 leading-relaxed">
+                                <i class="fa-solid fa-triangle-exclamation mr-1"></i> <span id="forgot-no-recovery-text"></span>
+                            </div>
+                            <button type="button" id="forgot-reset-btn" onclick="resetToDemoPassword()" class="hidden w-full py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition">
+                                <i class="fa-solid fa-rotate-left mr-1"></i> Reset to demo password (admin123)
+                            </button>
+                        </div>
+
+                        <button type="button" onclick="showAuthView('login')" class="w-full text-xs text-slate-500 font-bold hover:text-emerald-700">
+                            <i class="fa-solid fa-arrow-left mr-1"></i> Back to sign in
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Admin Dashboard (shown after authentication) -->
+            <div id="admin-dashboard" class="hidden">
+                <!-- Banner -->
+                <div class="bg-gradient-to-r from-emerald-950 via-emerald-900 to-emerald-800 text-white py-12">
+                    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                        <div>
+                            <span class="inline-flex items-center gap-1.5 text-amber-400 font-bold text-xs uppercase tracking-widest">
+                                <i class="fa-solid fa-gauge-high"></i> Restricted Operations Area
+                            </span>
+                            <h1 class="font-display text-3xl sm:text-4xl font-extrabold mt-1">Administration Console</h1>
+                            <p class="text-emerald-200 text-sm mt-1">Register products, upload payment channels, and issue verifiable tracking waybills.</p>
+                        </div>
+                        <button onclick="adminLogout()" class="inline-flex items-center gap-2 self-start bg-emerald-950/70 hover:bg-emerald-950 border border-emerald-600 text-white text-sm font-bold px-5 py-2.5 rounded-xl transition">
+                            <i class="fa-solid fa-right-from-bracket"></i> Log Out
+                        </button>
+                    </div>
+                </div>
+
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
+                    <!-- Live Stats -->
+                    <div id="admin-stats" class="grid grid-cols-2 lg:grid-cols-4 gap-4"></div>
+
+                    <!-- SECTION 1: REGISTER PRODUCT -->
+                    <section class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8">
+                        <div class="flex items-center justify-between gap-3 flex-wrap">
+                            <h2 class="font-display text-xl font-extrabold text-slate-900 flex items-center gap-2.5">
+                                <span class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-800 text-sm flex items-center justify-center font-bold">1</span>
+                                Register Product
+                            </h2>
+                            <span class="text-xs font-semibold text-slate-500"><i class="fa-solid fa-database text-emerald-600 mr-1"></i> Saved to this browser (localStorage)</span>
+                        </div>
+
+                        <form onsubmit="registerProduct(event)" class="mt-5 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Product Name *</label>
+                                <input type="text" id="prd-name" required placeholder="e.g. Industrial Valve Assembly"
+                                       class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Category</label>
+                                <select id="prd-category" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                                    <option>General Cargo</option>
+                                    <option>Electronics &amp; IT Equipment</option>
+                                    <option>Pharmaceuticals &amp; Medical</option>
+                                    <option>Heavy Machinery &amp; Vehicles</option>
+                                    <option>High-Value / Diplomatic</option>
+                                    <option>Perishables &amp; Cold Chain</option>
+                                    <option>Documents &amp; Legal Tenders</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Service Level</label>
+                                <select id="prd-service" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                                    <option>Priority Air Freight</option>
+                                    <option>Ocean &amp; Sea Cargo (FCL/LCL)</option>
+                                    <option>Secure Express Consignment</option>
+                                    <option>Armored &amp; Diplomatic Vault Transit</option>
+                                    <option>Ground &amp; Last-Mile Delivery</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Pieces</label>
+                                <input type="number" id="prd-pieces" min="1" value="1"
+                                       class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Weight (KG) *</label>
+                                <input type="number" id="prd-weight" min="0" step="0.1" required placeholder="142.5"
+                                       class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Dimensions (cm)</label>
+                                <input type="text" id="prd-dimensions" placeholder="120 × 80 × 95"
+                                       class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Declared Value (USD)</label>
+                                <input type="number" id="prd-value" min="0" placeholder="15000"
+                                       class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Shipper / Sender</label>
+                                <input type="text" id="prd-shipper" placeholder="Vanguard Tech UK Ltd"
+                                       class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Consignee / Receiver</label>
+                                <input type="text" id="prd-consignee" placeholder="Gulf Marine Engineering FZE"
+                                       class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Origin</label>
+                                <input type="text" id="prd-origin" placeholder="London, United Kingdom"
+                                       class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Destination</label>
+                                <input type="text" id="prd-destination" placeholder="Business Bay, Dubai, United Arab Emirates"
+                                       class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                            </div>
+                            <div class="flex items-end">
+                                <button type="submit" class="w-full py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm transition shadow-md flex items-center justify-center gap-2">
+                                    <i class="fa-solid fa-box-open"></i> Register Product
+                                </button>
+                            </div>
+                            <div class="sm:col-span-2 lg:col-span-3">
+                                <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Handling Notes</label>
+                                <textarea id="prd-notes" rows="2" placeholder="Fragile — keep upright. Temperature range 2–8°C."
+                                          class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-600 resize-none"></textarea>
+                            </div>
+                        </form>
+
+                        <div class="mt-7 pt-6 border-t border-slate-100">
+                            <h3 class="font-display font-bold text-slate-900 text-sm uppercase tracking-wider mb-3.5">Registered Products (<span id="prd-count">0</span>)</h3>
+                            <div id="admin-product-list" class="space-y-3"></div>
+                        </div>
+                    </section>
+
+                    <!-- SECTION 2: GENERATE SHIPPING TRACKING CODE -->
+                    <section class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8">
+                        <h2 class="font-display text-xl font-extrabold text-slate-900 flex items-center gap-2.5">
+                            <span class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-800 text-sm flex items-center justify-center font-bold">2</span>
+                            Generate Shipping Tracking Code
+                        </h2>
+
+                        <div class="mt-5 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                            <div class="sm:col-span-2">
+                                <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Select Registered Product</label>
+                                <select id="gen-product-select" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-600"></select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Destination Country Code</label>
+                                <select id="gen-cc" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                                    <option value="AE">United Arab Emirates (AE)</option>
+                                    <option value="NG">Nigeria (NG)</option>
+                                    <option value="UK">United Kingdom (UK)</option>
+                                    <option value="US">United States (US)</option>
+                                    <option value="AE">United Arab Emirates (AE)</option>
+                                    <option value="SG">Singapore (SG)</option>
+                                    <option value="GH">Ghana (GH)</option>
+                                    <option value="KE">Kenya (KE)</option>
+                                    <option value="ZA">South Africa (ZA)</option>
+                                    <option value="CA">Canada (CA)</option>
+                                    <option value="AU">Australia (AU)</option>
+                                    <option value="JP">Japan (JP)</option>
+                                    <option value="IN">India (IN)</option>
+                                    <option value="DE">Germany (DE)</option>
+                                    <option value="FR">France (FR)</option>
+                                    <option value="CN">China (CN)</option>
+                                    <option value="NL">Netherlands (NL)</option>
+                                    <option value="BR">Brazil (BR)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="mt-4 flex flex-wrap items-center gap-4">
+                            <button type="button" onclick="generateTrackingCode()" class="bg-emerald-700 hover:bg-emerald-800 text-white font-bold px-6 py-3 rounded-xl transition shadow-md flex items-center gap-2">
+                                <i class="fa-solid fa-wand-magic-sparkles text-amber-300"></i> Generate Tracking Code
+                            </button>
+                            <p class="text-xs text-slate-500">Format: <span class="font-mono font-bold text-emerald-800 bg-emerald-50 px-2 py-1 rounded">EGL-XXXXXX-XX</span> — instantly trackable on the public Track page.</p>
+                        </div>
+
+                        <div id="generated-code-result" class="hidden mt-5 bg-emerald-950 text-white rounded-2xl p-5 border border-emerald-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <div class="min-w-0">
+                                <p class="text-xs text-emerald-300 uppercase tracking-wider font-semibold">Tracking Code Issued</p>
+                                <p id="generated-code-value" class="font-mono text-2xl font-extrabold mt-1 break-all">EGL-000000-NG</p>
+                            </div>
+                            <div class="flex items-center gap-2.5 shrink-0">
+                                <button type="button" onclick="copyText(document.getElementById('generated-code-value').textContent)" class="px-4 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-700 border border-emerald-600 text-white text-xs font-bold transition">
+                                    <i class="fa-regular fa-copy mr-1.5"></i>Copy
+                                </button>
+                                <button type="button" onclick="switchTab('track'); loadShipment(document.getElementById('generated-code-value').textContent)" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-emerald-950 text-xs font-bold transition">
+                                    <i class="fa-solid fa-location-crosshairs mr-1.5"></i>Track Now
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="mt-7 pt-6 border-t border-slate-100">
+                            <h3 class="font-display font-bold text-slate-900 text-sm uppercase tracking-wider mb-3.5">Generated Waybills (<span id="shp-count">0</span>)</h3>
+                            <div id="admin-shipment-list" class="space-y-3"></div>
+                        </div>
+                    </section>
+
+                    <!-- SECTION 3: UPLOAD PAYMENT METHOD -->
+                    <section class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8">
+                        <h2 class="font-display text-xl font-extrabold text-slate-900 flex items-center gap-2.5">
+                            <span class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-800 text-sm flex items-center justify-center font-bold">3</span>
+                            Upload Payment Method
+                        </h2>
+                        <p class="text-xs text-slate-500 mt-2"><i class="fa-solid fa-circle-info text-emerald-600 mr-1"></i> Uploaded methods appear instantly as selectable options on the customer Payment page.</p>
+
+                        <div class="mt-5 grid lg:grid-cols-2 gap-6">
+                            <!-- Upload Form -->
+                            <form onsubmit="uploadPaymentMethod(event)" class="space-y-4 bg-slate-50 border border-slate-200 rounded-2xl p-5">
+                                <div class="grid sm:grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Method Name *</label>
+                                        <input type="text" id="pm-name" required placeholder="e.g. GTBank Corporate Transfer"
+                                               class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Method Type</label>
+                                        <select id="pm-type" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                                            <option value="bank">Bank Transfer</option>
+                                            <option value="card">Card / Card Processor</option>
+                                            <option value="mobile">Mobile Money</option>
+                                            <option value="crypto">Crypto / Stablecoin</option>
+                                            <option value="other">Other</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Account / Wallet Details *</label>
+                                    <input type="text" id="pm-details" required placeholder="Account No / IBAN / Wallet Address"
+                                           class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-mono font-semibold bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Payment Instructions</label>
+                                    <textarea id="pm-instructions" rows="2" placeholder="Include your Waybill ID in the transfer narration."
+                                              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium bg-white resize-none focus:outline-none focus:ring-2 focus:ring-emerald-600"></textarea>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Method Logo (optional, ≤ 300 KB)</label>
+                                    <input type="file" id="pm-logo" accept="image/*" onchange="handleMethodLogo(this)"
+                                           class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:bg-emerald-100 file:text-emerald-800 file:text-xs file:font-bold hover:file:bg-emerald-200 cursor-pointer">
+                                    <div class="mt-2 flex items-center gap-3">
+                                        <img id="pm-logo-preview" src="" alt="" class="hidden h-10 w-10 rounded-xl object-cover border border-slate-200 bg-white">
+                                        <span id="pm-logo-filename" class="text-[11px] text-slate-500">No file selected</span>
+                                    </div>
+                                </div>
+                                <button type="submit" class="w-full py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm transition shadow-md flex items-center justify-center gap-2">
+                                    <i class="fa-solid fa-cloud-arrow-up text-amber-300"></i> Upload Payment Method
+                                </button>
+                            </form>
+
+                            <!-- Uploaded Methods List -->
+                            <div>
+                                <h3 class="font-display font-bold text-slate-900 text-sm uppercase tracking-wider mb-3.5">Uploaded Payment Methods (<span id="mth-count">0</span>)</h3>
+                                <div id="admin-method-list" class="space-y-3"></div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Custom Toast Notification Banner (No alert() used) -->
+    <div id="toast-notification" class="fixed bottom-5 right-5 z-50 hidden bg-emerald-950 text-white px-5 py-3.5 rounded-2xl shadow-2xl border border-emerald-700 flex items-center gap-3 text-sm font-medium">
+        <i class="fa-solid fa-circle-info text-amber-400"></i>
+        <span id="toast-message">Notification message</span>
+    </div>
+
+    <script>
+        // Show Toast Utility
+        function showToast(msg) {
+            const toast = document.getElementById('toast-notification');
+            document.getElementById('toast-message').textContent = msg;
+            toast.classList.remove('hidden');
+            clearTimeout(window.toastTimer);
+            window.toastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 3500);
+        }
+
+        function copyText(text) {
+            const tempInput = document.createElement('input');
+            tempInput.value = text;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            showToast('Copied "' + text + '" to clipboard');
+        }
+
+        // Public-site handoff: this page has no tabs; tracking requests go to the
+        // main site's Track view (main site consumes egl_track_request on load).
+        function switchTab() { /* no-op — navigation happens in loadShipment */ }
+        function loadShipment(id) {
+            try { sessionStorage.setItem('egl_track_request', String(id || '').trim().toUpperCase()); } catch (e) { /* ignore */ }
+            window.location.href = '/';
+        }
+
+        // In-memory tracking DB for waybill uniqueness checks (public demo DB
+        // lives on the main page; admin-issued codes persist in localStorage).
+        const shipmentsDB = {};
+
+        // ==================================================
+        // ADMIN CONSOLE
+        // Register products, upload payment methods,
+        // generate shipping tracking codes.
+        // Demo-only: password gate + localStorage persistence.
+        // ==================================================
+        const ADMIN_PASSWORD = "admin123"; // DEMO ONLY — never use client-side gates in production
+        const STORE = { products: "egl_products", shipments: "egl_shipments", methods: "egl_payment_methods" };
+        let adminAuthMemory = false; // fallback when sessionStorage is unavailable
+        let pendingMethodLogo = ""; // data-URL of logo staged for upload
+
+        // --- Storage helpers (degrade gracefully if storage is blocked) ---
+        function loadStore(key) {
+            try {
+                const parsed = JSON.parse(localStorage.getItem(key));
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (e) { return []; }
+        }
+        function saveStore(key, value) {
+            try { localStorage.setItem(key, JSON.stringify(value)); }
+            catch (e) { showToast("Browser storage unavailable — data won't persist."); }
+        }
+        function escapeHtml(value) {
+            return String(value ?? "").replace(/[&<>"']/g, c => (
+                { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]
+            ));
+        }
+        function adminIsAuthed() {
+            try { return sessionStorage.getItem("egl_admin_auth") === "1"; }
+            catch (e) { return adminAuthMemory; }
+        }
+        function nowStamp() {
+            const now = new Date();
+            return `${now.toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' })} • ${now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}`;
+        }
+        function paymentTypeIcon(type) {
+            return {
+                bank: "fa-solid fa-building-columns",
+                card: "fa-solid fa-credit-card",
+                mobile: "fa-solid fa-mobile-screen-button",
+                crypto: "fa-brands fa-bitcoin",
+                other: "fa-solid fa-wallet"
+            }[type] || "fa-solid fa-wallet";
+        }
+
+        // --- Login gate & password management ---
+        // Demo-grade client-side auth: a custom password is stored as a SHA-256
+        // hash in localStorage and replaces the built-in ADMIN_PASSWORD default.
+        const ADMIN_PASS_KEY = "egl_admin_pass_hash";
+        const ADMIN_RECOVERY_Q_KEY = "egl_admin_recovery_q";
+        const ADMIN_RECOVERY_A_KEY = "egl_admin_recovery_hash";
+
+        function readLS(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
+        function writeLS(key, val) { try { localStorage.setItem(key, val); return true; } catch (e) { return false; } }
+        function removeLS(key) { try { localStorage.removeItem(key); } catch (e) { /* ignore */ } }
+
+        async function hashText(text) {
+            const bytes = new TextEncoder().encode(String(text));
+            try {
+                const buf = await crypto.subtle.digest("SHA-256", bytes);
+                return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+            } catch (e) {
+                // Non-secure-context fallback (djb2) — demo-grade only
+                let h = 5381;
+                for (const b of bytes) h = ((h << 5) + h + b) >>> 0;
+                return "djb2:" + h.toString(16);
+            }
+        }
+        function hasCustomPassword() { return !!readLS(ADMIN_PASS_KEY); }
+
+        function authError(id, msg) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.innerHTML = '<i class="fa-solid fa-circle-exclamation mr-1"></i> ';
+            el.appendChild(document.createTextNode(msg));
+            el.classList.remove("hidden");
+        }
+
+        // Reveal / hide password on the auth forms (eye button next to each field)
+        function togglePassword(inputId, btn) {
+            const input = document.getElementById(inputId);
+            if (!input) return;
+            const reveal = input.type === "password";
+            input.type = reveal ? "text" : "password";
+            const icon = btn && btn.querySelector("i");
+            if (icon) icon.className = reveal ? "fa-solid fa-eye-slash text-sm" : "fa-solid fa-eye text-sm";
+            if (btn) btn.setAttribute("aria-label", reveal ? "Hide password" : "Show password");
+            try { input.setSelectionRange(input.value.length, input.value.length); } catch (e) { /* ignore */ }
+            input.focus();
+        }
+
+        // Switch between the login card's three views: login | create | forgot
+        function showAuthView(name) {
+            const views = { login: "auth-view-login", create: "auth-view-create", forgot: "auth-view-forgot" };
+            Object.keys(views).forEach(k => document.getElementById(views[k]).classList.add("hidden"));
+            const target = document.getElementById(views[name]);
+            if (!target) return;
+            target.classList.remove("hidden");
+            ["admin-login-error", "auth-create-error", "auth-forgot-error"].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.classList.add("hidden");
+            });
+            // Re-hide any revealed password fields when switching views
+            target.querySelectorAll("button[data-pw-for]").forEach(btn => {
+                const inp = document.getElementById(btn.getAttribute("data-pw-for"));
+                if (inp) inp.type = "password";
+                const ic = btn.querySelector("i");
+                if (ic) ic.className = "fa-solid fa-eye text-sm";
+                btn.setAttribute("aria-label", "Show password");
+            });
+            if (name === "forgot") setupForgotView();
+            const firstInput = target.querySelector("input");
+            if (firstInput) setTimeout(() => firstInput.focus(), 50);
+        }
+
+        // Forgot-password has two paths depending on what was saved
+        function setupForgotView() {
+            const withRec = document.getElementById("forgot-with-recovery");
+            const noRec = document.getElementById("forgot-no-recovery");
+            const custom = hasCustomPassword();
+            const q = readLS(ADMIN_RECOVERY_Q_KEY);
+            const a = readLS(ADMIN_RECOVERY_A_KEY);
+            if (custom && q && a) {
+                document.getElementById("forgot-question").textContent = q;
+                withRec.classList.remove("hidden");
+                noRec.classList.add("hidden");
+            } else {
+                withRec.classList.add("hidden");
+                noRec.classList.remove("hidden");
+                document.getElementById("forgot-reset-btn").classList.toggle("hidden", !custom);
+                document.getElementById("forgot-no-recovery-text").textContent = custom
+                    ? "A custom password is set but no recovery question was saved when it was created, so it can't be verified here. Reset to the demo password to regain access."
+                    : "No custom password has been created yet — the demo password admin123 is still active. Sign in with it, or create your own password from the sign-in screen.";
+            }
+        }
+
+        function showAdminState() {
+            const authed = adminIsAuthed();
+            document.getElementById("admin-login-screen").classList.toggle("hidden", authed);
+            document.getElementById("admin-dashboard").classList.toggle("hidden", !authed);
+            if (authed) renderAdminAll();
+            else showAuthView("login");
+        }
+        function grantAdminAuth() {
+            try { sessionStorage.setItem("egl_admin_auth", "1"); }
+            catch (err) { adminAuthMemory = true; }
+        }
+        async function adminLogin(e) {
+            e.preventDefault();
+            const input = document.getElementById("admin-password-input");
+            const stored = readLS(ADMIN_PASS_KEY);
+            const ok = stored ? (await hashText(input.value)) === stored : input.value === ADMIN_PASSWORD;
+            if (!ok) {
+                authError("admin-login-error", "Incorrect password — please try again.");
+                input.select();
+                return;
+            }
+            document.getElementById("admin-login-error").classList.add("hidden");
+            input.value = "";
+            grantAdminAuth();
+            showAdminState();
+            showToast("Authenticated — welcome, Administrator.");
+        }
+        function validateNewPassword(pass, confirm) {
+            if (!pass || pass.length < 6) return "Password must be at least 6 characters.";
+            if (pass !== confirm) return "Passwords do not match.";
+            return null;
+        }
+        async function createAdminPassword(e) {
+            e.preventDefault();
+            const pass = document.getElementById("auth-create-pass").value;
+            const confirm = document.getElementById("auth-create-confirm").value;
+            const q = document.getElementById("auth-create-question").value.trim();
+            const a = document.getElementById("auth-create-answer").value.trim();
+            const invalid = validateNewPassword(pass, confirm);
+            if (invalid) return authError("auth-create-error", invalid);
+            if ((q && !a) || (!q && a)) return authError("auth-create-error", "Provide both a recovery question and its answer, or leave both empty.");
+            if (a && a.length < 2) return authError("auth-create-error", "Recovery answer must be at least 2 characters.");
+            if (!writeLS(ADMIN_PASS_KEY, await hashText(pass))) return authError("auth-create-error", "Browser storage unavailable — password can't be saved.");
+            if (q && a) {
+                writeLS(ADMIN_RECOVERY_Q_KEY, q);
+                writeLS(ADMIN_RECOVERY_A_KEY, await hashText(a));
+            } else {
+                removeLS(ADMIN_RECOVERY_Q_KEY);
+                removeLS(ADMIN_RECOVERY_A_KEY);
+            }
+            ["auth-create-pass", "auth-create-confirm", "auth-create-question", "auth-create-answer"].forEach(id => document.getElementById(id).value = "");
+            grantAdminAuth();
+            showAdminState();
+            showToast("Password created — you're signed in.");
+        }
+        async function resetWithRecovery(e) {
+            e.preventDefault();
+            const answer = document.getElementById("forgot-answer").value;
+            const pass = document.getElementById("forgot-pass").value;
+            const confirm = document.getElementById("forgot-confirm").value;
+            const storedAnswerHash = readLS(ADMIN_RECOVERY_A_KEY);
+            if (!storedAnswerHash || (await hashText(answer)) !== storedAnswerHash) {
+                return authError("auth-forgot-error", "Recovery answer is incorrect.");
+            }
+            const invalid = validateNewPassword(pass, confirm);
+            if (invalid) return authError("auth-forgot-error", invalid);
+            if (!writeLS(ADMIN_PASS_KEY, await hashText(pass))) return authError("auth-forgot-error", "Browser storage unavailable — password can't be saved.");
+            ["forgot-answer", "forgot-pass", "forgot-confirm"].forEach(id => document.getElementById(id).value = "");
+            grantAdminAuth();
+            showAdminState();
+            showToast("Password reset — you're signed in.");
+        }
+        function resetToDemoPassword() {
+            removeLS(ADMIN_PASS_KEY);
+            removeLS(ADMIN_RECOVERY_Q_KEY);
+            removeLS(ADMIN_RECOVERY_A_KEY);
+            showAuthView("login");
+            showToast("Password reset to the demo default: admin123");
+        }
+        function adminLogout() {
+            try { sessionStorage.removeItem("egl_admin_auth"); } catch (err) { /* ignore */ }
+            adminAuthMemory = false;
+            showAdminState();
+            showToast("Signed out of the admin console.");
+        }
+
+        function renderAdminAll() {
+            renderAdminStats();
+            renderProductList();
+            renderShipmentList();
+            renderPaymentMethodList();
+        }
+
+        // --- Stats ---
+        function renderAdminStats() {
+            const products = loadStore(STORE.products);
+            const shipments = loadStore(STORE.shipments);
+            const methods = loadStore(STORE.methods);
+            const totalWeight = products.reduce((sum, p) => sum + (parseFloat(p.weight) || 0), 0);
+            const stats = [
+                { icon: "fa-solid fa-box-open", label: "Products Registered", value: products.length },
+                { icon: "fa-solid fa-barcode", label: "Tracking Codes Issued", value: shipments.length },
+                { icon: "fa-solid fa-credit-card", label: "Payment Methods", value: methods.length },
+                { icon: "fa-solid fa-weight-hanging", label: "Total Weight (kg)", value: totalWeight.toLocaleString('en-US', { maximumFractionDigits: 1 }) }
+            ];
+            document.getElementById("admin-stats").innerHTML = stats.map(s => `
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 flex items-center gap-3.5 shadow-sm">
+                    <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center text-lg shrink-0">
+                        <i class="${s.icon}"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <p class="font-display text-2xl font-extrabold text-slate-900 leading-none">${s.value}</p>
+                        <p class="text-[11px] sm:text-xs text-slate-500 font-semibold mt-1">${s.label}</p>
+                    </div>
+                </div>`).join("");
+        }
+
+        // --- SECTION 1: Register product ---
+        function registerProduct(e) {
+            e.preventDefault();
+            const get = id => document.getElementById(id).value.trim();
+            const name = get("prd-name");
+            const weight = get("prd-weight");
+            if (!name || !weight) { showToast("Product name and weight are required."); return; }
+
+            const product = {
+                id: "PRD-" + Date.now().toString(36).toUpperCase(),
+                name,
+                category: get("prd-category"),
+                service: get("prd-service"),
+                pieces: get("prd-pieces") || "1",
+                weight,
+                dimensions: get("prd-dimensions") || "—",
+                value: get("prd-value") || "0",
+                shipper: get("prd-shipper") || "—",
+                consignee: get("prd-consignee") || "—",
+                origin: get("prd-origin") || "—",
+                destination: get("prd-destination") || "—",
+                notes: get("prd-notes"),
+                registeredAt: nowStamp()
+            };
+
+            const products = loadStore(STORE.products);
+            products.unshift(product);
+            saveStore(STORE.products, products);
+            e.target.reset();
+            renderAdminAll();
+            showToast(`Product "${product.name}" registered (${product.id}).`);
+        }
+
+        function deleteProduct(id) {
+            saveStore(STORE.products, loadStore(STORE.products).filter(p => p.id !== id));
+            renderAdminAll();
+            showToast("Product record removed.");
+        }
+
+        function renderProductList() {
+            const products = loadStore(STORE.products);
+            document.getElementById("prd-count").textContent = products.length;
+
+            // Keep the generator's dropdown in sync (preserve selection when possible)
+            const select = document.getElementById("gen-product-select");
+            const previous = select.value;
+            select.innerHTML = products.length
+                ? products.map(p => `<option value="${p.id}">${escapeHtml(p.name)} — ${escapeHtml(p.origin)} → ${escapeHtml(p.destination)}</option>`).join("")
+                : `<option value="">No products registered yet</option>`;
+            if ([...select.options].some(o => o.value === previous)) select.value = previous;
+
+            document.getElementById("admin-product-list").innerHTML = products.length
+                ? products.map(p => `
+                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <p class="font-bold text-sm text-slate-900">${escapeHtml(p.name)}</p>
+                                <span class="text-[10px] font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">${escapeHtml(p.category)}</span>
+                                <span class="text-[10px] font-mono font-bold text-slate-500 bg-white border border-slate-200 px-2 py-0.5 rounded">${p.id}</span>
+                            </div>
+                            <p class="text-xs text-slate-500 mt-1.5">${escapeHtml(p.origin)} → ${escapeHtml(p.destination)} • ${escapeHtml(p.pieces)} pcs • ${escapeHtml(p.weight)} kg • $${escapeHtml(p.value)}</p>
+                        </div>
+                        <button type="button" onclick="deleteProduct('${p.id}')" class="text-xs font-bold text-red-600 hover:text-red-700 shrink-0 self-start sm:self-auto">
+                            <i class="fa-solid fa-trash-can mr-1"></i>Remove
+                        </button>
+                    </div>`).join("")
+                : `<p class="text-xs text-slate-500">No products yet — register your first product using the form above.</p>`;
+        }
+
+        // --- SECTION 2: Generate tracking code ---
+        function generateTrackingCode() {
+            const products = loadStore(STORE.products);
+            const product = products.find(p => p.id === document.getElementById("gen-product-select").value);
+            if (!product) { showToast("Register a product first — none selected."); return; }
+
+            const cc = document.getElementById("gen-cc").value || "NG";
+            let code;
+            do {
+                code = `EGL-${Math.floor(100000 + Math.random() * 900000)}-${cc}`;
+            } while (shipmentsDB[code]);
+
+            const shipment = {
+                id: code,
+                productId: product.id,
+                productName: product.name,
+                status: "Registered — Awaiting Pickup",
+                statusStyle: "bg-sky-400/20 text-sky-300 border-sky-400/40",
+                progress: 5,
+                origin: product.origin,
+                originFacility: `EGL ${product.origin} Intake Hub`,
+                destination: product.destination,
+                destFacility: `EGL ${product.destination} Distribution Center`,
+                eta: "Pickup schedule pending",
+                sender: product.shipper,
+                receiver: product.consignee,
+                service: product.service,
+                weight: `${product.pieces} pcs • ${product.weight} kg`,
+                dimensions: product.dimensions,
+                billingStatus: "Awaiting Dispatch Invoice",
+                feeDue: 0,
+                baseInvoice: 0,
+                timeline: [{
+                    title: "Tracking Code Issued & Consignment Registered",
+                    location: "Elite Global Administration Console",
+                    time: nowStamp(),
+                    desc: `Product "${product.name}" (${product.id}) registered with waybill ${code}. Awaiting pickup scheduling.`,
+                    active: true
+                }]
+            };
+
+            // Live on the public Track page now (in-memory + persisted)
+            shipmentsDB[code] = shipment;
+            const stored = loadStore(STORE.shipments);
+            stored.unshift(shipment);
+            saveStore(STORE.shipments, stored);
+
+            document.getElementById("generated-code-value").textContent = code;
+            document.getElementById("generated-code-result").classList.remove("hidden");
+            renderShipmentList();
+            renderAdminStats();
+            renderTrackChips();
+            showToast(`Tracking code ${code} generated.`);
+        }
+
+        function deleteShipment(id) {
+            delete shipmentsDB[id];
+            saveStore(STORE.shipments, loadStore(STORE.shipments).filter(s => s.id !== id));
+            renderShipmentList();
+            renderAdminStats();
+            renderTrackChips();
+            showToast(`Waybill ${id} removed.`);
+        }
+
+        function renderShipmentList() {
+            const shipments = loadStore(STORE.shipments);
+            document.getElementById("shp-count").textContent = shipments.length;
+            document.getElementById("admin-shipment-list").innerHTML = shipments.length
+                ? shipments.map(s => `
+                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <p class="font-mono font-bold text-emerald-800 text-sm">${s.id}</p>
+                                ${s.productName ? `<span class="text-[10px] font-bold uppercase tracking-wider bg-sky-100 text-sky-800 px-2 py-0.5 rounded-full">${escapeHtml(s.productName)}</span>` : ""}
+                            </div>
+                            <p class="text-xs text-slate-500 mt-1.5">${escapeHtml(s.origin)} → ${escapeHtml(s.destination)} • <span class="font-semibold text-slate-600">${escapeHtml(s.status)}</span></p>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <button type="button" onclick="copyText('${s.id}')" class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:border-emerald-300 text-xs font-bold text-slate-600 transition"><i class="fa-regular fa-copy mr-1"></i>Copy</button>
+                            <button type="button" onclick="switchTab('track'); loadShipment('${s.id}')" class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition">Track</button>
+                            <button type="button" onclick="deleteShipment('${s.id}')" class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:border-red-300 text-xs font-bold text-red-600 transition"><i class="fa-solid fa-trash-can"></i></button>
+                        </div>
+                    </div>`).join("")
+                : `<p class="text-xs text-slate-500">No tracking codes issued yet — generate one from a registered product above.</p>`;
+        }
+
+        // --- SECTION 3: Upload payment method ---
+        function handleMethodLogo(input) {
+            const file = input.files && input.files[0];
+            const fileName = document.getElementById("pm-logo-filename");
+            if (!file) { fileName.textContent = "No file selected"; return; }
+            if (file.size > 300 * 1024) {
+                showToast("Logo must be 300 KB or smaller.");
+                input.value = "";
+                fileName.textContent = "No file selected";
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = ev => {
+                pendingMethodLogo = ev.target.result;
+                const preview = document.getElementById("pm-logo-preview");
+                preview.src = pendingMethodLogo;
+                preview.classList.remove("hidden");
+                fileName.textContent = file.name;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function uploadPaymentMethod(e) {
+            e.preventDefault();
+            const name = document.getElementById("pm-name").value.trim();
+            const details = document.getElementById("pm-details").value.trim();
+            if (!name || !details) { showToast("Method name and account details are required."); return; }
+
+            const method = {
+                id: "MTH-" + Date.now().toString(36).toUpperCase(),
+                name,
+                type: document.getElementById("pm-type").value,
+                details,
+                instructions: document.getElementById("pm-instructions").value.trim(),
+                logo: pendingMethodLogo,
+                addedAt: nowStamp()
+            };
+
+            const methods = loadStore(STORE.methods);
+            methods.unshift(method);
+            saveStore(STORE.methods, methods);
+
+            // Reset form + staged logo
+            e.target.reset();
+            pendingMethodLogo = "";
+            document.getElementById("pm-logo-preview").classList.add("hidden");
+            document.getElementById("pm-logo-filename").textContent = "No file selected";
+
+            hydratePaymentMethods();
+            renderPaymentMethodList();
+            renderAdminStats();
+            showToast(`Payment method "${method.name}" uploaded to the Payment page.`);
+        }
+
+        function deletePaymentMethod(id) {
+            const key = "custom-" + id;
+            const activeTab = document.getElementById("pm-tab-" + key);
+            const wasActive = activeTab && activeTab.classList.contains("border-emerald-600");
+
+            saveStore(STORE.methods, loadStore(STORE.methods).filter(m => m.id !== id));
+            hydratePaymentMethods();
+            if (wasActive) selectPaymentMethod("card"); // active method vanished → fall back to Card
+            renderPaymentMethodList();
+            renderAdminStats();
+            showToast("Payment method removed.");
+        }
+
+        function renderPaymentMethodList() {
+            const methods = loadStore(STORE.methods);
+            document.getElementById("mth-count").textContent = methods.length;
+            document.getElementById("admin-method-list").innerHTML = methods.length
+                ? methods.map(m => `
+                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 flex items-start gap-3.5">
+                        ${m.logo
+                            ? `<img src="${escapeHtml(m.logo)}" alt="" class="w-11 h-11 rounded-xl object-cover border border-slate-200 bg-white shrink-0">`
+                            : `<div class="w-11 h-11 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center shrink-0"><i class="${paymentTypeIcon(m.type)}"></i></div>`}
+                        <div class="min-w-0 flex-1">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <p class="font-bold text-sm text-slate-900">${escapeHtml(m.name)}</p>
+                                <span class="text-[10px] font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">${escapeHtml(m.type)}</span>
+                            </div>
+                            <p class="text-xs font-mono text-slate-600 mt-1 break-all">${escapeHtml(m.details)}</p>
+                            ${m.instructions ? `<p class="text-[11px] text-slate-500 mt-1">${escapeHtml(m.instructions)}</p>` : ""}
+                        </div>
+                        <button type="button" onclick="deletePaymentMethod('${m.id}')" class="text-xs font-bold text-red-600 hover:text-red-700 shrink-0">
+                            <i class="fa-solid fa-trash-can mr-1"></i>Remove
+                        </button>
+                    </div>`).join("")
+                : `<p class="text-xs text-slate-500">No payment methods uploaded yet — use the form on the left.</p>`;
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            showAdminState();
+        });
+    </script>
+</body>
+</html>
