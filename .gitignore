@@ -7,8 +7,8 @@ dist/
 .env
 .env.*
 !.env.example
-server/.data/
-server/.data/**
+# Local database / secrets folders (any project, any depth)
+.data/
 *.pem
 *.key
 
