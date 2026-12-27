@@ -8,7 +8,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%2322d3ee'/%3E%3Cpath d='M4 8h11v8H4z' fill='none' stroke='%2304121b' stroke-width='2'/%3E%3Cpath d='M15 10.5l5-2.5v8l-5-2.5' fill='none' stroke='%2304121b' stroke-width='2'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 :root{
   --bg:#05070d;
@@ -724,9 +724,42 @@ footer{border-top:1px solid var(--line);background:var(--bg-2);padding:70px 26px
   <p class="f-note">Use responsibly: Live Cam must not be used to deceive, defraud, impersonate real people to cause harm, or create non-consensual content.</p>
 </footer>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<!-- WATCHDOG: independent of the main script below — guarantees the page
+     always becomes visible even if a library fails to load or JS crashes -->
+<script>
+(function(){
+  window.__lcReveal = function(){
+    try{
+      var pl=document.getElementById('preloader'); if(pl) pl.style.display='none';
+      var cu=document.querySelector('.pl-curtain'); if(cu) cu.style.display='none';
+      if(document.body) document.body.classList.remove('locked');
+      document.querySelectorAll('.rv,.rv-l,.rv-r').forEach(function(el){el.style.opacity='1';el.style.transform='none';});
+      document.querySelectorAll('#hero-title .word').forEach(function(w){w.style.transform='none';w.style.opacity='1';});
+      document.querySelectorAll('.count').forEach(function(el){
+        if(el.textContent==='0'&&el.dataset.to){ el.textContent=el.dataset.to; }
+      });
+      document.querySelectorAll('#hero .rv, #hero .pill, #hero .hero-sub, #hero .hero-cta, #hero .hero-meta, .phone, .badge-float, .scroll-cue')
+        .forEach(function(el){ if(getComputedStyle(el).opacity==='0'){ el.style.opacity='1'; el.style.transform='none'; } });
+    }catch(e){}
+  };
+  // hard guarantee: reveal after 5s if still stuck AND boot never started
+  setTimeout(function(){
+    if(window.__lcBooting) return; // boot is running normally — let it finish
+    var pl=document.getElementById('preloader');
+    if(pl && pl.style.display!=='none'){ window.__lcReveal(); }
+    else if(document.body && document.body.classList.contains('locked')){ window.__lcReveal(); }
+  },5000);
+  // if anything throws during boot, reveal shortly after
+  window.addEventListener('error',function(){ setTimeout(function(){
+    var pl=document.getElementById('preloader');
+    if(pl && getComputedStyle(pl).display!=='none'){ window.__lcReveal(); }
+  },800); });
+})();
+</script>
+
+<script src="lib/gsap.min.js"></script>
+<script src="lib/ScrollTrigger.min.js"></script>
+<script src="lib/three.min.js"></script>
 <script>
 /* ============ helpers ============ */
 const $ = (s,c=document)=>c.querySelector(s);
@@ -736,6 +769,7 @@ const isTouch = matchMedia('(hover: none)').matches;
 
 /* ============ preloader ============ */
 function boot(){
+  window.__lcBooting = true;
   const pl = $('#preloader'), bar = $('.pl-bar i'), num = $('.pl-num');
   const tl = gsap.timeline();
   const prog = {v:0};
@@ -789,7 +823,7 @@ $('#burger').addEventListener('click',()=>$('#mobile-menu').classList.toggle('op
 $$('#mobile-menu a').forEach(a=>a.addEventListener('click',()=>$('#mobile-menu').classList.remove('open')));
 
 /* ============ magnetic buttons ============ */
-if(!isTouch && !reduce){
+if(!isTouch && !reduce && window.gsap){
   $$('.magnetic').forEach(el=>{
     el.addEventListener('mousemove',e=>{
       const r=el.getBoundingClientRect();
@@ -801,7 +835,7 @@ if(!isTouch && !reduce){
 }
 
 /* ============ tilt cards ============ */
-if(!isTouch && !reduce){
+if(!isTouch && !reduce && window.gsap){
   $$('.tilt').forEach(card=>{
     card.addEventListener('mousemove',e=>{
       const r=card.getBoundingClientRect();
@@ -815,7 +849,7 @@ if(!isTouch && !reduce){
 }
 
 /* ============ phone 3D tilt ============ */
-if(!isTouch && !reduce){
+if(!isTouch && !reduce && window.gsap){
   const ph=$('#phone');
   addEventListener('mousemove',e=>{
     const px=e.clientX/innerWidth-.5, py=e.clientY/innerHeight-.5;
@@ -824,8 +858,9 @@ if(!isTouch && !reduce){
 }
 
 /* ============ reveal on scroll ============ */
-gsap.registerPlugin(ScrollTrigger);
-if(!reduce){
+const hasGsap = !!(window.gsap && window.ScrollTrigger);
+if(hasGsap) gsap.registerPlugin(ScrollTrigger);
+if(!reduce && hasGsap){
   $$('.rv,.rv-l,.rv-r').forEach(el=>{
     if(el.closest('#hero')) return;
     gsap.to(el,{opacity:1,x:0,y:0,duration:1,ease:'power3.out',
@@ -838,13 +873,17 @@ if(!reduce){
 }
 
 /* ============ counters ============ */
-$$('.count').forEach(el=>{
-  const to=parseFloat(el.dataset.to), dec=el.dataset.dec?parseInt(el.dataset.dec):0;
-  ScrollTrigger.create({trigger:el,start:'top 90%',once:true,onEnter:()=>{
-    const o={v:0};
-    gsap.to(o,{v:to,duration:2,ease:'power2.out',onUpdate:()=>{el.textContent=o.v.toFixed(dec);}});
-  }});
-});
+if(hasGsap){
+  $$('.count').forEach(el=>{
+    const to=parseFloat(el.dataset.to), dec=el.dataset.dec?parseInt(el.dataset.dec):0;
+    ScrollTrigger.create({trigger:el,start:'top 90%',once:true,onEnter:()=>{
+      const o={v:0};
+      gsap.to(o,{v:to,duration:2,ease:'power2.out',onUpdate:()=>{el.textContent=o.v.toFixed(dec);}});
+    }});
+  });
+} else {
+  $$('.count').forEach(el=>{ if(el.dataset.to) el.textContent=el.dataset.to; });
+}
 
 /* ============ before / after slider ============ */
 (function(){
@@ -862,23 +901,25 @@ $$('.count').forEach(el=>{
   ba.addEventListener('pointerup',()=>dragging=false);
   ba.addEventListener('pointercancel',()=>dragging=false);
   // gentle auto-hint once when scrolled into view
-  ScrollTrigger.create({trigger:ba,start:'top 70%',once:true,onEnter:()=>{
-    const r=ba.getBoundingClientRect();
-    const o={p:50};
-    gsap.to(o,{p:66,duration:1.1,ease:'power2.inOut',onUpdate:()=>{
-      ba.style.setProperty('--p',o.p+'%');
-      after.style.clipPath=`inset(0 0 0 ${o.p}%)`;div.style.left=o.p+'%';knob.style.left=o.p+'%';
-    },onComplete:()=>gsap.to(o,{p:50,duration:1.1,ease:'power2.inOut',delay:.5,onUpdate:()=>{
-      ba.style.setProperty('--p',o.p+'%');
-      after.style.clipPath=`inset(0 0 0 ${o.p}%)`;div.style.left=o.p+'%';knob.style.left=o.p+'%';
-    }})});
-  }});
+  if(hasGsap){
+    ScrollTrigger.create({trigger:ba,start:'top 70%',once:true,onEnter:()=>{
+      const r=ba.getBoundingClientRect();
+      const o={p:50};
+      gsap.to(o,{p:66,duration:1.1,ease:'power2.inOut',onUpdate:()=>{
+        ba.style.setProperty('--p',o.p+'%');
+        after.style.clipPath=`inset(0 0 0 ${o.p}%)`;div.style.left=o.p+'%';knob.style.left=o.p+'%';
+      },onComplete:()=>gsap.to(o,{p:50,duration:1.1,ease:'power2.inOut',delay:.5,onUpdate:()=>{
+        ba.style.setProperty('--p',o.p+'%');
+        after.style.clipPath=`inset(0 0 0 ${o.p}%)`;div.style.left=o.p+'%';knob.style.left=o.p+'%';
+      }})});
+    }});
+  }
 })();
 
 /* ============ horizontal pinned scroll ============ */
 (function(){
   const track=$('#h-track');
-  if(!track || reduce) return;
+  if(!track || reduce || !hasGsap) return;
   const mm=gsap.matchMedia();
   mm.add('(min-width: 901px)',()=>{
     const dist=()=>track.scrollWidth-innerWidth+60;
@@ -992,13 +1033,15 @@ $$('.q').forEach(q=>{
   addEventListener('resize',resize);resize();
 
   // morph loop
-  if(!reduce){
+  if(!reduce && window.gsap){
     gsap.to(mat.uniforms.uMorph,{value:1,duration:3.2,ease:'power2.inOut',yoyo:true,repeat:-1,repeatDelay:.7});
   }
 
   let running=true;
-  ScrollTrigger.create({trigger:'#hero',start:'top top',end:'bottom top',
-    onLeave:()=>running=false,onEnterBack:()=>running=true});
+  if(hasGsap){
+    ScrollTrigger.create({trigger:'#hero',start:'top top',end:'bottom top',
+      onLeave:()=>running=false,onEnterBack:()=>running=true});
+  }
 
   const clock=new THREE.Clock();
   (function tick(){
@@ -1015,7 +1058,11 @@ $$('.q').forEach(q=>{
 })();
 
 /* ============ boot ============ */
-if(reduce){ $('#preloader').style.display='none'; $('.pl-curtain').style.display='none'; document.body.classList.remove('locked'); heroIn?.(); }
+if(!window.gsap){
+  // libraries unavailable — reveal instantly via the watchdog helper
+  window.__lcReveal && window.__lcReveal();
+}
+else if(reduce){ $('#preloader').style.display='none'; $('.pl-curtain').style.display='none'; document.body.classList.remove('locked'); heroIn(); }
 else { window.addEventListener('load',boot); setTimeout(()=>{ if(document.body.classList.contains('locked') && $('#preloader').style.display!=='none') boot(); },2600); }
 </script>
 </body>
